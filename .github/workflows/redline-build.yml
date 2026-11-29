@@ -1,0 +1,52 @@
+# Redline build: a ticket turned into a change. The ops tick dispatches this run with the ticket, the
+# commit of main the work starts from, and the ticket's title and brief. The change itself is made by
+# askalf/ci (redline-build-run.yml) on this repository's build-lane runner and uploaded as the
+# redline-build artifact. Nothing here pushes or comments, and no token that could is on the runner:
+# the ops tick verifies the artifact, pushes the commit as a new branch and opens the pull request
+# with its own token. The title and the brief are in the build step's environment, which the run's
+# log prints, so on this public repository they are public.
+name: Redline build
+run-name: Redline build ${{ github.repository }} ${{ inputs.ticket }} @ ${{ inputs.base }} (${{ inputs.request }})
+
+on:
+  workflow_dispatch:
+    inputs:
+      ticket:
+        description: The ticket's id.
+        required: true
+        type: string
+      base:
+        description: The full commit sha of main the work starts from.
+        required: true
+        type: string
+      title:
+        description: The ticket's title, one line.
+        required: true
+        type: string
+      brief:
+        description: The task, the ticket's brief.
+        required: true
+        type: string
+      request:
+        description: The dispatch's own name; it is only in the run's name.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Pinned so a change to the build workflow reaches this repo only through a reviewed bump here.
+    uses: askalf/ci/.github/workflows/redline-build-run.yml@bcdc436b1fc721120edfa62c8df24aca7c465206 # main 2026-11-29, askalf/ci#258
+    with:
+      redline-ref: bcdc436b1fc721120edfa62c8df24aca7c465206
+      # plumbline-buildlane is this repository's build-lane runner: its own non-root account, one job
+      # per registration, which runs only this workflow and hands every command to a run account of
+      # its own. Only this workflow targets that label.
+      runner-label: plumbline-buildlane
+      env-file: /etc/askalf/build-exec.env
+      ticket: ${{ inputs.ticket }}
+      base: ${{ inputs.base }}
+      title: ${{ inputs.title }}
+      brief: ${{ inputs.brief }}
