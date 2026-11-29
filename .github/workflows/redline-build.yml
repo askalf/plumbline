@@ -1,45 +1,25 @@
-# Redline build: a ticket turned into a change. The ops tick dispatches this run with the ticket, the
-# commit of main the work starts from, and the ticket's title and brief. The change itself is made by
-# askalf/ci (redline-build-run.yml) on this repository's build-lane runner and uploaded as the
-# redline-build artifact. Nothing here pushes or comments, and no token that could is on the runner:
-# the ops tick verifies the artifact, pushes the commit as a new branch and opens the pull request
-# with its own token. The title and the brief are in the build step's environment, which the run's
-# log prints, so on this public repository they are public: the lane dispatches here only a ticket
-# marked for a public build.
+# Redline build: a ticket turned into a change. The ops tick starts this run with a repository
+# dispatch of type redline-build, whose payload holds the ticket, the commit of main the work starts
+# from, and the ticket's title and brief. A repository dispatch has no form on GitHub's site, so a
+# ticket's text reaches this run only from the build lane, which sends a public repository only a
+# ticket marked for a public build. The change itself is made by askalf/ci (redline-build-run.yml)
+# on this repository's build-lane runner and uploaded as the redline-build artifact. Nothing here
+# pushes or comments, and no token that could is on the runner: the ops tick verifies the artifact,
+# pushes the commit as a new branch and opens the pull request with its own token. The title and the
+# brief are in the build step's environment, which the run's log prints, so they are public.
 name: Redline build
-run-name: Redline build ${{ github.repository }} ${{ inputs.ticket }} @ ${{ inputs.base }} (${{ inputs.request }})
+run-name: Redline build ${{ github.repository }} ${{ github.event.client_payload.ticket }} @ ${{ github.event.client_payload.base }} (${{ github.event.client_payload.request }})
 
 on:
-  workflow_dispatch:
-    inputs:
-      ticket:
-        description: The ticket's id.
-        required: true
-        type: string
-      base:
-        description: The full commit sha of main the work starts from.
-        required: true
-        type: string
-      title:
-        description: The ticket's title, one line. Public, printed in the run's log; the build lane sends only a ticket marked for a public build.
-        required: true
-        type: string
-      brief:
-        description: The task, the ticket's brief. Public, printed in the run's log; the build lane sends only a ticket marked for a public build.
-        required: true
-        type: string
-      request:
-        description: The dispatch's own name; it is only in the run's name.
-        required: true
-        type: string
+  repository_dispatch:
+    types: [redline-build]
 
 permissions:
   contents: read
 
 jobs:
   build:
-    # Only the build lane's own dispatches run: it sends a public repository only a ticket marked for
-    # a public build. A run started by any other account, or re-run by one, does nothing.
+    # The build lane's own dispatch alone: a run sent, or re-run, by any other account does nothing.
     if: github.actor == 'askalf' && github.triggering_actor == 'askalf'
     # Pinned so a change to the build workflow reaches this repo only through a reviewed bump here.
     uses: askalf/ci/.github/workflows/redline-build-run.yml@bcdc436b1fc721120edfa62c8df24aca7c465206 # main 2026-11-29, askalf/ci#258
@@ -52,7 +32,7 @@ jobs:
       # The host file with the build lane's model settings, named by the repository variable
       # BUILD_ENV_FILE. Unset, the build has no settings to read and fails.
       env-file: ${{ vars.BUILD_ENV_FILE }}
-      ticket: ${{ inputs.ticket }}
-      base: ${{ inputs.base }}
-      title: ${{ inputs.title }}
-      brief: ${{ inputs.brief }}
+      ticket: ${{ github.event.client_payload.ticket }}
+      base: ${{ github.event.client_payload.base }}
+      title: ${{ github.event.client_payload.title }}
+      brief: ${{ github.event.client_payload.brief }}
