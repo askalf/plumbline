@@ -21,11 +21,11 @@ on:
         required: true
         type: string
       title:
-        description: The ticket's title, one line.
+        description: The ticket's title, one line. Public, printed in the run's log; the build lane sends only a ticket marked for a public build.
         required: true
         type: string
       brief:
-        description: The task, the ticket's brief.
+        description: The task, the ticket's brief. Public, printed in the run's log; the build lane sends only a ticket marked for a public build.
         required: true
         type: string
       request:
@@ -38,6 +38,9 @@ permissions:
 
 jobs:
   build:
+    # Only the build lane's own dispatches run: it sends a public repository only a ticket marked for
+    # a public build. A run started by any other account, or re-run by one, does nothing.
+    if: github.actor == 'askalf' && github.triggering_actor == 'askalf'
     # Pinned so a change to the build workflow reaches this repo only through a reviewed bump here.
     uses: askalf/ci/.github/workflows/redline-build-run.yml@bcdc436b1fc721120edfa62c8df24aca7c465206 # main 2026-11-29, askalf/ci#258
     with:
