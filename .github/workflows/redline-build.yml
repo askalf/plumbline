@@ -4,7 +4,8 @@
 # redline-build artifact. Nothing here pushes or comments, and no token that could is on the runner:
 # the ops tick verifies the artifact, pushes the commit as a new branch and opens the pull request
 # with its own token. The title and the brief are in the build step's environment, which the run's
-# log prints, so on this public repository they are public.
+# log prints, so on this public repository they are public: the lane dispatches here only a ticket
+# marked for a public build.
 name: Redline build
 run-name: Redline build ${{ github.repository }} ${{ inputs.ticket }} @ ${{ inputs.base }} (${{ inputs.request }})
 
@@ -42,10 +43,12 @@ jobs:
     with:
       redline-ref: bcdc436b1fc721120edfa62c8df24aca7c465206
       # plumbline-buildlane is this repository's build-lane runner: its own non-root account, one job
-      # per registration, which runs only this workflow and hands every command to a run account of
-      # its own. Only this workflow targets that label.
+      # per registration. The runner host's job-started guard stops any job there but this workflow on
+      # main before its first step, and every command a build runs goes to a run account of its own.
       runner-label: plumbline-buildlane
-      env-file: /etc/askalf/build-exec.env
+      # The host file with the build lane's model settings, named by the repository variable
+      # BUILD_ENV_FILE. Unset, the build has no settings to read and fails.
+      env-file: ${{ vars.BUILD_ENV_FILE }}
       ticket: ${{ inputs.ticket }}
       base: ${{ inputs.base }}
       title: ${{ inputs.title }}
