@@ -1,0 +1,40 @@
+# Redline build: a ticket turned into a change. The ops tick starts this run with a repository
+# dispatch of type redline-build, whose payload holds the ticket, the commit of main the work starts
+# from, and the ticket's title and brief. A repository dispatch has no form on GitHub's site. The job
+# below checks only that askalf sent the dispatch and any re-run of it. The build lane, the usual
+# sender, sends a public repository only a ticket marked for a public build; a dispatch sent as askalf
+# by any other route skips that choice, so its sender must send only text fit for a public log.
+# The change itself is made by askalf/ci (redline-build-run.yml)
+# on this repository's build-lane runner and uploaded as the redline-build artifact. Nothing here
+# pushes or comments, and no token that could is on the runner: the ops tick verifies the artifact,
+# pushes the commit as a new branch and opens the pull request with its own token. The title and the
+# brief are in the build step's environment, which the run's log prints, so they are public.
+name: Redline build
+run-name: Redline build ${{ github.repository }} ${{ github.event.client_payload.ticket }} @ ${{ github.event.client_payload.base }} (${{ github.event.client_payload.request }})
+
+on:
+  repository_dispatch:
+    types: [redline-build]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # The build lane's own dispatch alone: a run sent, or re-run, by any other account does nothing.
+    if: github.actor == 'askalf' && github.triggering_actor == 'askalf'
+    # Pinned so a change to the build workflow reaches this repo only through a reviewed bump here.
+    uses: askalf/ci/.github/workflows/redline-build-run.yml@bcdc436b1fc721120edfa62c8df24aca7c465206 # main 2026-11-29, askalf/ci#258
+    with:
+      redline-ref: bcdc436b1fc721120edfa62c8df24aca7c465206
+      # plumbline-buildlane is this repository's build-lane runner: its own non-root account, one job
+      # per registration. The runner host's job-started guard stops any job there but this workflow on
+      # main before its first step, and every command a build runs goes to a run account of its own.
+      runner-label: plumbline-buildlane
+      # The host file with the build lane's model settings, named by the repository variable
+      # BUILD_ENV_FILE. Unset, the build has no settings to read and fails.
+      env-file: ${{ vars.BUILD_ENV_FILE }}
+      ticket: ${{ github.event.client_payload.ticket }}
+      base: ${{ github.event.client_payload.base }}
+      title: ${{ github.event.client_payload.title }}
+      brief: ${{ github.event.client_payload.brief }}
