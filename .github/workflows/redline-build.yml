@@ -1,8 +1,10 @@
 # Redline build: a ticket turned into a change. The ops tick starts this run with a repository
 # dispatch of type redline-build, whose payload holds the ticket, the commit of main the work starts
-# from, and the ticket's title and brief. A repository dispatch has no form on GitHub's site, so a
-# ticket's text reaches this run only from the build lane, which sends a public repository only a
-# ticket marked for a public build. The change itself is made by askalf/ci (redline-build-run.yml)
+# from, and the ticket's title and brief. A repository dispatch has no form on GitHub's site. The job
+# below checks only that askalf sent the dispatch and any re-run of it. The build lane, the usual
+# sender, sends a public repository only a ticket marked for a public build; a dispatch sent as askalf
+# by any other route skips that choice, so its sender must send only text fit for a public log.
+# The change itself is made by askalf/ci (redline-build-run.yml)
 # on this repository's build-lane runner and uploaded as the redline-build artifact. Nothing here
 # pushes or comments, and no token that could is on the runner: the ops tick verifies the artifact,
 # pushes the commit as a new branch and opens the pull request with its own token. The title and the
