@@ -14,9 +14,6 @@
   <a href="https://github.com/askalf/plumbline/actions/workflows/codeql.yml"><img src="https://github.com/askalf/plumbline/actions/workflows/codeql.yml/badge.svg" alt="CodeQL"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/askalf/plumbline"><img src="https://api.scorecard.dev/projects/github.com/askalf/plumbline/badge" alt="OpenSSF Scorecard"></a>
   <a href="https://www.bestpractices.dev/projects/16167"><img src="https://www.bestpractices.dev/projects/16167/badge" alt="OpenSSF Best Practices"></a>
-  <!-- OpenSSF Best Practices: uncomment once enrolled at https://www.bestpractices.dev and replace PROJECT_ID:
-  <a href="https://www.bestpractices.dev/projects/PROJECT_ID"><img src="https://www.bestpractices.dev/projects/PROJECT_ID/badge" alt="OpenSSF Best Practices"></a>
-  -->
   <a href="https://github.com/askalf/plumbline/blob/main/LICENSE"><img src="https://img.shields.io/npm/l/@askalf/plumbline?color=c9a227" alt="License"></a>
   <img src="https://img.shields.io/badge/runtime%20deps-0-c9a227" alt="Zero runtime dependencies">
   <a href="https://www.npmjs.com/package/@askalf/plumbline"><img src="https://img.shields.io/npm/dm/@askalf/plumbline?color=c9a227" alt="Downloads"></a>
